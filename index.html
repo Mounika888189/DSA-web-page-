@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSA Visualizer</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- ================= HOME PAGE ================= -->
+
+    <section id="homePage" class="page">
+
+        <div class="hero">
+
+            <h1>📚 Data Structure Visualizer</h1>
+
+            <p>
+                Learn Stack, Queue and Linked List
+                through interactive visualization.
+            </p>
+
+            <button onclick="showSelectionPage()">
+                Get Started
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= SELECTION PAGE ================= -->
+
+    <section id="selectionPage" class="page hidden">
+
+        <h1>Choose a Data Structure</h1>
+
+        <div class="card-container">
+
+            <div class="card" onclick="openOperations('stack')">
+
+                <h2>📚 Stack</h2>
+
+                <p>LIFO (Last In First Out)</p>
+
+            </div>
+
+            <div class="card" onclick="openOperations('queue')">
+
+                <h2>📥 Queue</h2>
+
+                <p>FIFO (First In First Out)</p>
+
+            </div>
+
+            <div class="card" onclick="openOperations('linkedlist')">
+
+                <h2>🔗 Linked List</h2>
+
+                <p>Nodes connected together</p>
+
+            </div>
+
+        </div>
+
+        <button class="backBtn"
+            onclick="showHomePage()">
+
+            ← Back
+
+        </button>
+
+    </section>
+
+
+    <!-- ================= OPERATION PAGE ================= -->
+
+    <section id="operationPage" class="page hidden">
+
+        <button class="backBtn"
+            onclick="showSelectionPage()">
+
+            ← Back
+
+        </button>
+
+        <h1 id="structureTitle"></h1>
+
+        <div class="controls">
+
+            <input
+                type="number"
+                id="valueInput"
+                placeholder="Enter value">
+
+            <div id="buttonsContainer">
+
+            </div>
+
+        </div>
+
+        <div class="complexity">
+
+            <h3>
+
+                Time Complexity :
+                <span id="complexity">-</span>
+
+            </h3>
+
+        </div>
+
+        <div class="visualization">
+
+            <h2>Visualization</h2>
+
+            <div id="visualContainer">
+
+            </div>
+
+        </div>
+
+        <div id="message">
+
+        </div>
+
+    </section>
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>

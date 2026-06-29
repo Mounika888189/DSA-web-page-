@@ -1,137 +1,936 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DSA Visualizer</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DSA Visualizer</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
 
-    <link rel="stylesheet" href="style.css">
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #0f0f1a;
+    color: #e0e0f0;
+    min-height: 100vh;
+  }
+
+  /* ── PAGE SYSTEM ── */
+  .page { display: none; }
+  .page.active { display: flex; flex-direction: column; }
+
+  /* ── HOME PAGE ── */
+  #homePage {
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    text-align: center;
+    padding: 2rem;
+    background: radial-gradient(ellipse at 50% 0%, #1e1040 0%, #0f0f1a 65%);
+  }
+
+  .home-badge {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #7c6dfa;
+    border: 1px solid #2e2660;
+    border-radius: 20px;
+    padding: 4px 14px;
+    margin-bottom: 1.5rem;
+  }
+
+  #homePage h1 {
+    font-size: clamp(2.2rem, 6vw, 4rem);
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+    background: linear-gradient(135deg, #ffffff 0%, #a78bfa 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  #homePage p {
+    font-size: 1rem;
+    color: #7a7a9a;
+    max-width: 400px;
+    line-height: 1.6;
+    margin-bottom: 2.5rem;
+  }
+
+  .home-btn {
+    background: #5b4de8;
+    color: #fff;
+    border: none;
+    padding: 14px 40px;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: transform 0.15s, background 0.15s;
+    box-shadow: 0 0 30px #5b4de840;
+  }
+  .home-btn:hover { background: #7c6dfa; transform: translateY(-2px); }
+
+  .ds-preview {
+    display: flex;
+    gap: 12px;
+    margin-top: 3rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .ds-preview span {
+    background: #1a1a2e;
+    border: 1px solid #2a2a44;
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-size: 12px;
+    color: #6060a0;
+  }
+
+  /* ── SELECTION PAGE ── */
+  #selectionPage {
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 2rem;
+    background: radial-gradient(ellipse at 50% 0%, #1e1040 0%, #0f0f1a 65%);
+  }
+
+  #selectionPage h2 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    text-align: center;
+  }
+
+  #selectionPage .subtitle {
+    color: #7a7a9a;
+    font-size: 0.9rem;
+    margin-bottom: 2.5rem;
+    text-align: center;
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    max-width: 880px;
+    width: 100%;
+  }
+
+  .ds-card {
+    background: #14142a;
+    border: 1px solid #25254a;
+    border-radius: 16px;
+    padding: 2rem 1.5rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .ds-card:hover {
+    border-color: #5b4de8;
+    background: #1a1a38;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 30px #5b4de822;
+  }
+
+  .ds-card .icon { font-size: 2.4rem; margin-bottom: 0.75rem; }
+  .ds-card h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.4rem; }
+  .ds-card p { font-size: 0.78rem; color: #6060a0; line-height: 1.5; }
+
+  .back-btn {
+    background: transparent;
+    border: 1px solid #25254a;
+    color: #7a7a9a;
+    padding: 8px 20px;
+    border-radius: 50px;
+    cursor: pointer;
+    font-size: 13px;
+    margin-bottom: 2rem;
+    transition: all 0.15s;
+  }
+  .back-btn:hover { border-color: #5b4de8; color: #fff; }
+
+  /* ── OPERATION PAGE ── */
+  #operationPage {
+    min-height: 100vh;
+    flex-direction: column;
+  }
+
+  .op-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.2rem 2rem;
+    background: #0d0d1a;
+    border-bottom: 1px solid #1e1e38;
+  }
+
+  .op-header h2 { font-size: 1.4rem; font-weight: 700; }
+
+  .op-body {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    flex: 1;
+    min-height: 0;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    background: #0d0d1a;
+    border-right: 1px solid #1e1e38;
+    padding: 1.5rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+  }
+
+  .sidebar label {
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #404060;
+    margin-bottom: 2px;
+  }
+
+  .sidebar input {
+    width: 100%;
+    background: #14142a;
+    border: 1px solid #252545;
+    color: #e0e0f0;
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s;
+    margin-bottom: 6px;
+  }
+  .sidebar input:focus { border-color: #5b4de8; }
+  .sidebar input::placeholder { color: #404060; }
+
+  #buttonsContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  #buttonsContainer button {
+    background: #14142a;
+    border: 1px solid #252545;
+    color: #c0c0e0;
+    padding: 9px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    text-align: left;
+    transition: all 0.15s;
+  }
+  #buttonsContainer button:hover {
+    background: #1e1e40;
+    border-color: #5b4de8;
+    color: #fff;
+  }
+
+  /* ── INFO BOX ── */
+  .info-box {
+    margin-top: auto;
+    background: #0f0f20;
+    border: 1px solid #1e1e38;
+    border-radius: 10px;
+    padding: 12px;
+  }
+  .info-box .info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+  }
+  .info-box .info-label { color: #404060; }
+  .info-box .complexity-val {
+    font-family: monospace;
+    color: #7c6dfa;
+    font-weight: 600;
+  }
+
+  /* ── MAIN AREA ── */
+  .main-area {
+    display: flex;
+    flex-direction: column;
+    padding: 2rem;
+    gap: 1.5rem;
+    overflow: auto;
+    background: #0f0f1a;
+  }
+
+  #message {
+    background: #14142a;
+    border: 1px solid #252545;
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 14px;
+    color: #c0c0e0;
+    min-height: 44px;
+    line-height: 1.5;
+  }
+
+  /* ── VISUAL CONTAINER ── */
+  #visualContainer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 1.5rem;
+    background: #0d0d1a;
+    border: 1px solid #1e1e38;
+    border-radius: 16px;
+    min-height: 180px;
+  }
+
+  #visualContainer h2 {
+    color: #404060;
+    font-size: 1rem;
+    font-weight: 500;
+    width: 100%;
+    text-align: center;
+  }
+
+  /* ── STACK ITEM ── */
+  .stack-item {
+    background: linear-gradient(135deg, #1e1e40, #252550);
+    border: 1px solid #5b4de8;
+    border-radius: 10px;
+    padding: 12px 24px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #c8c0ff;
+    width: 140px;
+    text-align: center;
+    animation: popIn 0.2s ease;
+  }
+  .stack-item:last-child {
+    border-color: #a78bfa;
+    background: linear-gradient(135deg, #2a1e58, #3b2a7a);
+    color: #fff;
+    box-shadow: 0 0 16px #7c6dfa44;
+  }
+
+  /* ── QUEUE ITEM ── */
+  .queue-item {
+    background: linear-gradient(135deg, #1a2a1a, #1e3a1e);
+    border: 1px solid #3a8a3a;
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #a0e0a0;
+    text-align: center;
+    min-width: 80px;
+    animation: popIn 0.2s ease;
+  }
+  .queue-item.front {
+    border-color: #5dd45d;
+    background: linear-gradient(135deg, #1e3a1e, #275a27);
+    box-shadow: 0 0 14px #3a8a3a44;
+  }
+  .queue-item.rear {
+    border-color: #2a7a2a;
+    background: linear-gradient(135deg, #1a2a1a, #223022);
+  }
+
+  .queue-arrow {
+    font-size: 18px;
+    color: #3a8a3a;
+    align-self: center;
+  }
+
+  /* ── LINKED LIST NODE ── */
+  .ll-node {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    animation: popIn 0.2s ease;
+  }
+  .node-box {
+    background: linear-gradient(135deg, #1a1a3a, #2a2050);
+    border: 1px solid #e05a5a;
+    border-radius: 10px 0 0 10px;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #ffa0a0;
+    min-width: 60px;
+    text-align: center;
+  }
+  .node-ptr {
+    background: #1a0f1a;
+    border: 1px solid #e05a5a;
+    border-left: none;
+    border-radius: 0 10px 10px 0;
+    padding: 10px 8px;
+    font-size: 10px;
+    color: #e05a5a;
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+  }
+  .ll-arrow {
+    font-size: 18px;
+    color: #e05a5a;
+    margin: 0 4px;
+  }
+  .ll-null {
+    font-weight: 700;
+    font-size: 13px;
+    color: #804040;
+    padding: 10px 12px;
+    border: 1px dashed #804040;
+    border-radius: 8px;
+  }
+
+  /* ── ARRAY ITEM ── */
+  .arr-cell-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    animation: popIn 0.2s ease;
+  }
+  .arr-cell {
+    background: linear-gradient(135deg, #1a2a2a, #1e3a3a);
+    border: 1px solid #3ab8b8;
+    border-radius: 8px;
+    padding: 12px 18px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #80e8e8;
+    min-width: 64px;
+    text-align: center;
+    position: relative;
+  }
+  .arr-cell.highlight {
+    border-color: #60ffff;
+    background: linear-gradient(135deg, #1e3e3e, #275555);
+    box-shadow: 0 0 14px #3ab8b844;
+    color: #fff;
+  }
+  .arr-index {
+    font-size: 11px;
+    color: #3a7070;
+    font-family: monospace;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes popIn {
+    from { transform: scale(0.8); opacity: 0; }
+    to   { transform: scale(1);   opacity: 1; }
+  }
+
+  /* ── STACK LABEL ── */
+  .stack-label {
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #5b4de8;
+    margin-bottom: 2px;
+    align-self: flex-start;
+    padding-left: 4px;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 700px) {
+    .op-body { grid-template-columns: 1fr; }
+    .sidebar {
+      border-right: none;
+      border-bottom: 1px solid #1e1e38;
+      flex-direction: row;
+      flex-wrap: wrap;
+      padding: 1rem;
+    }
+    #buttonsContainer { flex-direction: row; flex-wrap: wrap; }
+    #buttonsContainer button { flex: 1; min-width: 120px; }
+  }
+</style>
 </head>
-
 <body>
 
-    <!-- ================= HOME PAGE ================= -->
+<!-- ============================= HOME PAGE ============================= -->
+<div id="homePage" class="page active">
+  <span class="home-badge">Interactive Learning</span>
+  <h1>DSA Visualizer</h1>
+  <p>Explore data structures visually. Push, pop, enqueue, insert — and watch it happen in real time.</p>
+  <button class="home-btn" onclick="showSelectionPage()">Get Started →</button>
+  <div class="ds-preview">
+    <span>🔢 Array</span>
+    <span>📚 Stack</span>
+    <span>📥 Queue</span>
+    <span>🔗 Linked List</span>
+  </div>
+</div>
 
-    <section id="homePage" class="page">
+<!-- ========================== SELECTION PAGE =========================== -->
+<div id="selectionPage" class="page">
+  <button class="back-btn" onclick="showHomePage()">← Back</button>
+  <h2>Choose a Data Structure</h2>
+  <p class="subtitle">Select one to explore its operations</p>
 
-        <div class="hero">
+  <div class="cards-grid">
+    <div class="ds-card" onclick="openOperations('array')">
+      <div class="icon">🔢</div>
+      <h3>Array</h3>
+      <p>Index-based storage. Insert, delete, update, access by index.</p>
+    </div>
+    <div class="ds-card" onclick="openOperations('stack')">
+      <div class="icon">📚</div>
+      <h3>Stack</h3>
+      <p>Last In, First Out. Push &amp; pop elements from the top.</p>
+    </div>
+    <div class="ds-card" onclick="openOperations('queue')">
+      <div class="icon">📥</div>
+      <h3>Queue</h3>
+      <p>First In, First Out. Enqueue at rear, dequeue from front.</p>
+    </div>
+    <div class="ds-card" onclick="openOperations('linkedlist')">
+      <div class="icon">🔗</div>
+      <h3>Linked List</h3>
+      <p>Nodes linked by pointers. Insert, delete, search, reverse.</p>
+    </div>
+  </div>
+</div>
 
-            <h1>📚 Data Structure Visualizer</h1>
+<!-- ========================== OPERATION PAGE =========================== -->
+<div id="operationPage" class="page">
+  <div class="op-header">
+    <button class="back-btn" style="margin-bottom:0" onclick="showSelectionPage()">← Back</button>
+    <h2 id="structureTitle"></h2>
+  </div>
 
-            <p>
-                Learn Stack, Queue and Linked List
-                through interactive visualization.
-            </p>
+  <div class="op-body">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <label>Input Value</label>
+      <input type="text" id="valueInput" placeholder="Enter value…" />
+      <div id="inputHint" style="font-size:11px;color:#404060;margin-bottom:6px;"></div>
 
-            <button onclick="showSelectionPage()">
-                Get Started
-            </button>
+      <label style="margin-top:4px">Operations</label>
+      <div id="buttonsContainer"></div>
 
+      <div class="info-box" style="margin-top:16px">
+        <div class="info-row">
+          <span class="info-label">Time Complexity</span>
+          <span class="complexity-val" id="complexity">—</span>
         </div>
+      </div>
+    </div>
 
-    </section>
+    <!-- Main -->
+    <div class="main-area">
+      <div id="message">Run an operation to see the result.</div>
+      <div id="visualContainer"></div>
+    </div>
+  </div>
+</div>
 
+<script>
+// ============================================================
+// STATE
+// ============================================================
+let currentStructure = "";
+let stack = [];
+let queue = [];
+let linkedList = [];
+let myArray = [];
 
-    <!-- ================= SELECTION PAGE ================= -->
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function showHomePage()      { showPage('homePage'); }
+function showSelectionPage() { showPage('selectionPage'); }
 
-    <section id="selectionPage" class="page hidden">
+function openOperations(type) {
+  currentStructure = type;
+  showPage('operationPage');
 
-        <h1>Choose a Data Structure</h1>
+  const title   = document.getElementById("structureTitle");
+  const buttons = document.getElementById("buttonsContainer");
+  const hint    = document.getElementById("inputHint");
 
-        <div class="card-container">
+  buttons.innerHTML = "";
+  hint.textContent  = "";
+  showMessage("Run an operation to see the result.");
+  setComplexity("—");
 
-            <div class="card" onclick="openOperations('stack')">
+  if (type === "stack") {
+    title.textContent = "📚 Stack";
+    hint.textContent  = "Enter any value and press Push.";
+    addBtn("Push",      pushStack);
+    addBtn("Pop",       popStack);
+    addBtn("Peek",      peekStack);
+    addBtn("Size",      stackSize);
+    addBtn("isEmpty",   stackIsEmpty);
+    addBtn("Clear",     clearStack);
+    renderStack();
+  }
+  else if (type === "queue") {
+    title.textContent = "📥 Queue";
+    hint.textContent  = "Enter any value and press Enqueue.";
+    addBtn("Enqueue",  enqueue);
+    addBtn("Dequeue",  dequeue);
+    addBtn("Front",    frontQueue);
+    addBtn("Rear",     rearQueue);
+    addBtn("Size",     queueSize);
+    addBtn("isEmpty",  queueIsEmpty);
+    addBtn("Clear",    clearQueue);
+    renderQueue();
+  }
+  else if (type === "linkedlist") {
+    title.textContent = "🔗 Linked List";
+    hint.textContent  = "Enter a value for insert/delete/search.";
+    addBtn("Insert Beginning", insertBeginning);
+    addBtn("Insert End",       insertEnd);
+    addBtn("Delete Beginning", deleteBeginning);
+    addBtn("Delete End",       deleteEnd);
+    addBtn("Search",           searchNode);
+    addBtn("Reverse",          reverseList);
+    addBtn("Size",             listSize);
+    addBtn("Clear",            clearList);
+    renderLinkedList();
+  }
+  else if (type === "array") {
+    title.textContent = "🔢 Array";
+    hint.textContent  = "Insert End: value  |  Others: value, index";
+    addBtn("Insert End",      insertArrayEnd);
+    addBtn("Insert at Index", insertArrayIndex);
+    addBtn("Delete at Index", deleteArrayIndex);
+    addBtn("Update at Index", updateArrayIndex);
+    addBtn("Access Index",    accessArrayIndex);
+    addBtn("Search",          searchArray);
+    addBtn("Size",            arraySize);
+    addBtn("Clear",           clearArray);
+    renderArray();
+  }
+}
 
-                <h2>📚 Stack</h2>
+// ============================================================
+// HELPERS
+// ============================================================
+function addBtn(text, fn) {
+  const btn = document.createElement("button");
+  btn.textContent = text;
+  btn.onclick = fn;
+  document.getElementById("buttonsContainer").appendChild(btn);
+}
+function showMessage(msg) {
+  document.getElementById("message").innerHTML = msg;
+}
+function setComplexity(val) {
+  document.getElementById("complexity").textContent = val;
+}
+function getInput() {
+  return document.getElementById("valueInput").value.trim();
+}
+function clearInput() {
+  document.getElementById("valueInput").value = "";
+}
 
-                <p>LIFO (Last In First Out)</p>
+// ============================================================
+// STACK
+// ============================================================
+function pushStack() {
+  const v = getInput();
+  if (!v) { showMessage("⚠️ Enter a value first."); return; }
+  stack.push(v); clearInput(); renderStack();
+  showMessage(`✅ <b>${v}</b> pushed onto the stack.`);
+  setComplexity("O(1)");
+}
+function popStack() {
+  if (!stack.length) { showMessage("⚠️ Stack is empty."); return; }
+  const v = stack.pop(); renderStack();
+  showMessage(`❌ <b>${v}</b> popped from the stack.`);
+  setComplexity("O(1)");
+}
+function peekStack() {
+  if (!stack.length) { showMessage("⚠️ Stack is empty."); return; }
+  showMessage(`👁 Top element: <b>${stack[stack.length - 1]}</b>`);
+  setComplexity("O(1)");
+}
+function stackSize()    { showMessage(`📏 Stack size: <b>${stack.length}</b>`);       setComplexity("O(1)"); }
+function stackIsEmpty() { showMessage(stack.length ? "Stack is <b>not empty</b>." : "Stack is <b>empty</b>."); setComplexity("O(1)"); }
+function clearStack()   { stack = []; renderStack(); showMessage("🗑 Stack cleared."); setComplexity("O(1)"); }
 
-            </div>
+function renderStack() {
+  const c = document.getElementById("visualContainer");
+  c.innerHTML = "";
+  c.style.flexDirection = "column";
+  c.style.alignItems    = "center";
+  if (!stack.length) { c.innerHTML = "<h2>Stack is empty</h2>"; return; }
 
-            <div class="card" onclick="openOperations('queue')">
+  const topLabel = document.createElement("div");
+  topLabel.className = "stack-label";
+  topLabel.textContent = "← TOP";
+  c.appendChild(topLabel);
 
-                <h2>📥 Queue</h2>
+  for (let i = stack.length - 1; i >= 0; i--) {
+    const d = document.createElement("div");
+    d.className = "stack-item";
+    d.textContent = stack[i];
+    c.appendChild(d);
+  }
+}
 
-                <p>FIFO (First In First Out)</p>
+// ============================================================
+// QUEUE
+// ============================================================
+function enqueue() {
+  const v = getInput();
+  if (!v) { showMessage("⚠️ Enter a value first."); return; }
+  queue.push(v); clearInput(); renderQueue();
+  showMessage(`✅ <b>${v}</b> enqueued at rear.`);
+  setComplexity("O(1)");
+}
+function dequeue() {
+  if (!queue.length) { showMessage("⚠️ Queue is empty."); return; }
+  const v = queue.shift(); renderQueue();
+  showMessage(`❌ <b>${v}</b> dequeued from front.`);
+  setComplexity("O(n)");
+}
+function frontQueue() {
+  if (!queue.length) { showMessage("⚠️ Queue is empty."); return; }
+  showMessage(`👁 Front element: <b>${queue[0]}</b>`);
+  setComplexity("O(1)");
+}
+function rearQueue() {
+  if (!queue.length) { showMessage("⚠️ Queue is empty."); return; }
+  showMessage(`👁 Rear element: <b>${queue[queue.length - 1]}</b>`);
+  setComplexity("O(1)");
+}
+function queueSize()    { showMessage(`📏 Queue size: <b>${queue.length}</b>`);       setComplexity("O(1)"); }
+function queueIsEmpty() { showMessage(queue.length ? "Queue is <b>not empty</b>." : "Queue is <b>empty</b>."); setComplexity("O(1)"); }
+function clearQueue()   { queue = []; renderQueue(); showMessage("🗑 Queue cleared."); setComplexity("O(1)"); }
 
-            </div>
+function renderQueue() {
+  const c = document.getElementById("visualContainer");
+  c.innerHTML = "";
+  c.style.flexDirection = "row";
+  c.style.alignItems    = "center";
+  if (!queue.length) { c.innerHTML = "<h2>Queue is empty</h2>"; return; }
 
-            <div class="card" onclick="openOperations('linkedlist')">
+  queue.forEach((item, i) => {
+    const d = document.createElement("div");
+    d.className = "queue-item" + (i === 0 ? " front" : i === queue.length - 1 ? " rear" : "");
+    if (i === 0)                   d.innerHTML = `<div style="font-size:10px;color:#5dd45d;margin-bottom:3px">FRONT</div>${item}`;
+    else if (i === queue.length-1) d.innerHTML = `<div style="font-size:10px;color:#3a8a3a;margin-bottom:3px">REAR</div>${item}`;
+    else                           d.textContent = item;
+    c.appendChild(d);
 
-                <h2>🔗 Linked List</h2>
+    if (i < queue.length - 1) {
+      const a = document.createElement("div");
+      a.className = "queue-arrow";
+      a.textContent = "→";
+      c.appendChild(a);
+    }
+  });
+}
 
-                <p>Nodes connected together</p>
+// ============================================================
+// LINKED LIST
+// ============================================================
+function insertBeginning() {
+  const v = getInput();
+  if (!v) { showMessage("⚠️ Enter a value first."); return; }
+  linkedList.unshift(v); clearInput(); renderLinkedList();
+  showMessage(`✅ <b>${v}</b> inserted at beginning.`);
+  setComplexity("O(1)");
+}
+function insertEnd() {
+  const v = getInput();
+  if (!v) { showMessage("⚠️ Enter a value first."); return; }
+  linkedList.push(v); clearInput(); renderLinkedList();
+  showMessage(`✅ <b>${v}</b> inserted at end.`);
+  setComplexity("O(n)");
+}
+function deleteBeginning() {
+  if (!linkedList.length) { showMessage("⚠️ List is empty."); return; }
+  const v = linkedList.shift(); renderLinkedList();
+  showMessage(`❌ <b>${v}</b> deleted from beginning.`);
+  setComplexity("O(1)");
+}
+function deleteEnd() {
+  if (!linkedList.length) { showMessage("⚠️ List is empty."); return; }
+  const v = linkedList.pop(); renderLinkedList();
+  showMessage(`❌ <b>${v}</b> deleted from end.`);
+  setComplexity("O(n)");
+}
+function searchNode() {
+  const v = getInput();
+  if (!v) { showMessage("⚠️ Enter a value to search."); return; }
+  const idx = linkedList.indexOf(v);
+  showMessage(idx !== -1 ? `✅ <b>${v}</b> found at position <b>${idx + 1}</b>.` : `❌ <b>${v}</b> not found in list.`);
+  setComplexity("O(n)");
+  renderLinkedList(idx !== -1 ? idx : -1);
+}
+function reverseList() {
+  linkedList.reverse(); renderLinkedList();
+  showMessage("🔄 Linked list reversed.");
+  setComplexity("O(n)");
+}
+function listSize()  { showMessage(`📏 List size: <b>${linkedList.length}</b>`);   setComplexity("O(1)"); }
+function clearList() { linkedList = []; renderLinkedList(); showMessage("🗑 List cleared."); setComplexity("O(1)"); }
 
-            </div>
+function renderLinkedList(highlightIdx = -1) {
+  const c = document.getElementById("visualContainer");
+  c.innerHTML = "";
+  c.style.flexDirection = "row";
+  c.style.alignItems    = "center";
+  c.style.flexWrap      = "wrap";
+  if (!linkedList.length) { c.innerHTML = "<h2>Linked list is empty</h2>"; return; }
 
-        </div>
+  linkedList.forEach((item, i) => {
+    const node = document.createElement("div");
+    node.className = "ll-node";
 
-        <button class="backBtn"
-            onclick="showHomePage()">
+    const box = document.createElement("div");
+    box.className = "node-box";
+    if (i === highlightIdx) {
+      box.style.borderColor = "#ff6060";
+      box.style.background  = "linear-gradient(135deg,#3a0a0a,#5a1a1a)";
+      box.style.color       = "#fff";
+      box.style.boxShadow   = "0 0 14px #e05a5a44";
+    }
+    box.textContent = item;
 
-            ← Back
+    const ptr = document.createElement("div");
+    ptr.className = "node-ptr";
+    ptr.textContent = "→";
 
-        </button>
+    node.appendChild(box);
+    node.appendChild(ptr);
 
-    </section>
+    if (i < linkedList.length - 1) {
+      const arrow = document.createElement("div");
+      arrow.className = "ll-arrow";
+      arrow.textContent = "";
+      node.appendChild(arrow);
+    }
+    c.appendChild(node);
+  });
 
+  const nullNode = document.createElement("div");
+  nullNode.className = "ll-null";
+  nullNode.textContent = "NULL";
+  c.appendChild(nullNode);
+}
 
-    <!-- ================= OPERATION PAGE ================= -->
+// ============================================================
+// ARRAY
+// ============================================================
+function insertArrayEnd() {
+  const v = getInput();
+  if (!v) { showMessage("⚠️ Enter a value first."); return; }
+  myArray.push(v); clearInput(); renderArray();
+  showMessage(`✅ <b>${v}</b> inserted at end (index <b>${myArray.length - 1}</b>).`);
+  setComplexity("O(1)");
+}
 
-    <section id="operationPage" class="page hidden">
+function insertArrayIndex() {
+  const raw = getInput();
+  const parts = raw.split(",");
+  if (parts.length < 2) { showMessage("⚠️ Format: <b>value, index</b>  e.g. hello, 2"); return; }
+  const v   = parts[0].trim();
+  const idx = parseInt(parts[1].trim());
+  if (isNaN(idx) || idx < 0 || idx > myArray.length) {
+    showMessage(`⚠️ Index must be between 0 and ${myArray.length}.`); return;
+  }
+  myArray.splice(idx, 0, v); clearInput(); renderArray(idx);
+  showMessage(`✅ <b>${v}</b> inserted at index <b>${idx}</b>.`);
+  setComplexity("O(n)");
+}
 
-        <button class="backBtn"
-            onclick="showSelectionPage()">
+function deleteArrayIndex() {
+  const raw = getInput();
+  const idx = parseInt(raw);
+  if (isNaN(idx) || idx < 0 || idx >= myArray.length) {
+    showMessage(`⚠️ Enter a valid index (0 – ${myArray.length - 1}).`); return;
+  }
+  const v = myArray.splice(idx, 1)[0]; clearInput(); renderArray();
+  showMessage(`❌ <b>${v}</b> deleted from index <b>${idx}</b>.`);
+  setComplexity("O(n)");
+}
 
-            ← Back
+function updateArrayIndex() {
+  const raw = getInput();
+  const parts = raw.split(",");
+  if (parts.length < 2) { showMessage("⚠️ Format: <b>newValue, index</b>  e.g. world, 1"); return; }
+  const v   = parts[0].trim();
+  const idx = parseInt(parts[1].trim());
+  if (isNaN(idx) || idx < 0 || idx >= myArray.length) {
+    showMessage(`⚠️ Index must be between 0 and ${myArray.length - 1}.`); return;
+  }
+  const old = myArray[idx];
+  myArray[idx] = v; clearInput(); renderArray(idx);
+  showMessage(`✏️ Index <b>${idx}</b> updated: <b>${old}</b> → <b>${v}</b>`);
+  setComplexity("O(1)");
+}
 
-        </button>
+function accessArrayIndex() {
+  const raw = getInput();
+  const idx = parseInt(raw);
+  if (isNaN(idx) || idx < 0 || idx >= myArray.length) {
+    showMessage(`⚠️ Enter a valid index (0 – ${myArray.length - 1}).`); return;
+  }
+  showMessage(`👁 Array[<b>${idx}</b>] = <b>${myArray[idx]}</b>`);
+  setComplexity("O(1)");
+  renderArray(idx);
+}
 
-        <h1 id="structureTitle"></h1>
+function searchArray() {
+  const v = getInput();
+  if (!v) { showMessage("⚠️ Enter a value to search."); return; }
+  const idx = myArray.indexOf(v);
+  showMessage(idx !== -1 ? `✅ <b>${v}</b> found at index <b>${idx}</b>.` : `❌ <b>${v}</b> not found in array.`);
+  setComplexity("O(n)");
+  if (idx !== -1) renderArray(idx);
+}
 
-        <div class="controls">
+function arraySize()  { showMessage(`📏 Array size: <b>${myArray.length}</b>`);     setComplexity("O(1)"); }
+function clearArray() { myArray = []; renderArray(); showMessage("🗑 Array cleared."); setComplexity("O(1)"); }
 
-            <input
-                type="number"
-                id="valueInput"
-                placeholder="Enter value">
+function renderArray(highlightIdx = -1) {
+  const c = document.getElementById("visualContainer");
+  c.innerHTML = "";
+  c.style.flexDirection = "row";
+  c.style.alignItems    = "flex-start";
+  c.style.flexWrap      = "wrap";
+  if (!myArray.length) { c.innerHTML = "<h2>Array is empty</h2>"; return; }
 
-            <div id="buttonsContainer">
+  myArray.forEach((item, i) => {
+    const wrap = document.createElement("div");
+    wrap.className = "arr-cell-wrap";
 
-            </div>
+    const cell = document.createElement("div");
+    cell.className = "arr-cell" + (i === highlightIdx ? " highlight" : "");
+    cell.textContent = item;
 
-        </div>
+    const label = document.createElement("div");
+    label.className = "arr-index";
+    label.textContent = `[${i}]`;
 
-        <div class="complexity">
+    wrap.appendChild(cell);
+    wrap.appendChild(label);
+    c.appendChild(wrap);
+  });
+}
 
-            <h3>
-
-                Time Complexity :
-                <span id="complexity">-</span>
-
-            </h3>
-
-        </div>
-
-        <div class="visualization">
-
-            <h2>Visualization</h2>
-
-            <div id="visualContainer">
-
-            </div>
-
-        </div>
-
-        <div id="message">
-
-        </div>
-
-    </section>
-
-    <script src="script.js"></script>
-
+// ============================================================
+// INIT
+// ============================================================
+showHomePage();
+</script>
 </body>
-
 </html>
